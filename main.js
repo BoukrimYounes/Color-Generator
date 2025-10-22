@@ -1,0 +1,68 @@
+const generateBtn = document.getElementById("generator-btn");
+const paletteContainer = document.querySelector(".palette-container");
+
+generateBtn.addEventListener("click", generatePalette);
+
+paletteContainer.addEventListener("click", (e) => {
+  if (e.target.classList.contains("copy-btn")) {
+    const hexValue = e.target.previousElementSibling.textContent;
+    console.log(hexValue);
+     navigator.clipboard
+      .writeText(hexValue)
+      .then(() => showCopySuccess(e.target))
+      .catch((error) => {
+        alert(error);
+      });
+  } else if (e.target.classList.contains("color")) {
+     const hexValue = e.target.nextElementSibling.querySelector(".hex-value").textContent;
+    console.log(hexValue);
+    navigator.clipboard.writeText(hexValue)
+      .then(() => showCopySuccess(e.target.nextElementSibling.querySelector(".copy-btn")))
+      .catch((error) => {
+        alert(error);
+      });
+    }
+});
+
+ function showCopySuccess(element) {
+  element.classList.remove("far", "fa-copy");
+  element.classList.add("fas", "fa-check");
+
+  element.style.color = "#48bb78";
+
+   setTimeout(() => {
+    element.classList.remove("fas", "fa-check");
+    element.classList.add("far", "fa-copy");
+    element.style.color = "";
+  }, 1500);
+ }
+
+function generatePalette() {
+  let colors = [];
+
+  for (let i = 0; i < 5; i++) {
+    colors.push(generateRandomColor());
+  }
+  updatePalette(colors);
+}
+
+function generateRandomColor() {
+  const letters = "0123456789ABCDEF";
+  let color = "#";
+  for (let y = 0; y < 6; y++) {
+    color += letters[Math.floor(Math.random() * 16)];
+  }
+  return color;
+}
+
+function updatePalette(colors) {
+  const colorBoxs = document.querySelectorAll(".color-box");
+  colorBoxs.forEach((box, index) => {
+    const color = colors[index];
+    const colorDiv = box.querySelector(".color");
+    const hexValue = box.querySelector(".hex-value");
+    colorDiv.style.backgroundColor = color;
+    hexValue.textContent = color;
+  });
+}
+generatePalette();
